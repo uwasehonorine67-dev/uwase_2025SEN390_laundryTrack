@@ -1,0 +1,190 @@
+
+TKPROF: Release 21.0.0.0.0 - Development on Tue Dec 1 18:08:10 2026
+
+Copyright (c) 1982, 2021, Oracle and/or its affiliates.  All rights reserved.
+
+Trace file: C:\APP\USER\PRODUCT\21C\diag\rdbms\xe\xe\trace\xe_ora_28360_LT_P6_SUMMARY.trc
+Sort options: exeela  fchela  prsela  
+********************************************************************************
+count    = number of times OCI procedure was executed
+cpu      = cpu time in seconds executing 
+elapsed  = elapsed time in seconds executing
+disk     = number of physical reads of buffers from disk
+query    = number of buffers gotten for consistent read
+current  = number of buffers gotten in current mode (usually for update)
+rows     = number of rows processed by the fetch or execute call
+********************************************************************************
+
+SELECT TRUNC(o.order_date) AS order_day,
+       o.order_status,
+       COUNT(DISTINCT o.order_id) AS order_count,
+       NVL(SUM(p.amount), 0) AS payment_total
+  FROM orders o
+  LEFT JOIN payments p ON p.order_id = o.order_id
+ GROUP BY TRUNC(o.order_date), o.order_status
+ ORDER BY order_day, o.order_status
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.01          0          9          1           0
+Execute      1      0.00       0.00          0          0          0           0
+Fetch       21      0.01       0.00          0         39          0         295
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total       23      0.02       0.02          0         48          1         295
+
+Misses in library cache during parse: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 108  
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+       295        295        295  SORT ORDER BY (cr=39 pr=0 pw=0 time=8302 us starts=1 cost=8 size=24640 card=560)
+       295        295        295   HASH GROUP BY (cr=39 pr=0 pw=0 time=7915 us starts=1 cost=8 size=24640 card=560)
+       560        560        560    VIEW  VW_DAG_0 (cr=39 pr=0 pw=0 time=7047 us starts=1 cost=6 size=24640 card=560)
+       560        560        560     HASH GROUP BY (cr=39 pr=0 pw=0 time=6709 us starts=1 cost=6 size=35840 card=560)
+       560        560        560      NESTED LOOPS OUTER (cr=39 pr=0 pw=0 time=4999 us starts=1 cost=5 size=35840 card=560)
+       560        560        560       TABLE ACCESS FULL ORDERS (cr=16 pr=0 pw=0 time=870 us starts=1 cost=5 size=21280 card=560)
+       552        552        552       TABLE ACCESS BY INDEX ROWID BATCHED PAYMENTS (cr=23 pr=0 pw=0 time=3135 us starts=560 cost=0 size=26 card=1)
+       552        552        552        INDEX RANGE SCAN IDX_PAYMENTS_ORDER_ID (cr=15 pr=0 pw=0 time=1168 us starts=560 cost=0 size=0 card=1)(object id 75758)
+
+********************************************************************************
+
+SQL ID: 5v5ub14gphkfx Plan Hash: 2012224683
+
+SELECT /* OPT_DYN_SAMP */ /*+ ALL_ROWS IGNORE_WHERE_CLAUSE 
+  RESULT_CACHE(SNAPSHOT=3600) opt_param('parallel_execution_enabled', 'false')
+   NO_PARALLEL(SAMPLESUB) NO_PARALLEL_INDEX(SAMPLESUB) NO_SQL_TUNE */ 
+  NVL(SUM(C1),:"SYS_B_0"), NVL(SUM(C2),:"SYS_B_1"), COUNT(DISTINCT C3), 
+  NVL(SUM(CASE WHEN C3 IS NULL THEN :"SYS_B_2" ELSE :"SYS_B_3" END),
+  :"SYS_B_4") 
+FROM
+ (SELECT /*+ NO_PARALLEL("O") FULL("O") NO_PARALLEL_INDEX("O") */ :"SYS_B_5" 
+  AS C1, :"SYS_B_6" AS C2, "O"."ORDER_ID" AS C3 FROM 
+  "HONORINE_ADMIN"."ORDERS" "O") SAMPLESUB
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.00          0          0          0           0
+Fetch        1      0.00       0.01          0         16          0           1
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        3      0.00       0.02          0         16          0           1
+
+Misses in library cache during parse: 1
+Misses in library cache during execute: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 108     (recursive depth: 1)
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+         1          1          1  RESULT CACHE  dr0bfwg2ty9r4b4vw2vr0wn80v (cr=16 pr=0 pw=0 time=14961 us starts=1)
+         1          1          1   SORT AGGREGATE (cr=16 pr=0 pw=0 time=14499 us starts=1)
+       560        560        560    VIEW  VW_DAG_0 (cr=16 pr=0 pw=0 time=14289 us starts=1 cost=6 size=41418 card=1062)
+       560        560        560     HASH GROUP BY (cr=16 pr=0 pw=0 time=14283 us starts=1 cost=6 size=13806 card=1062)
+       560        560        560      TABLE ACCESS FULL ORDERS (cr=16 pr=0 pw=0 time=4213 us starts=1 cost=5 size=13806 card=1062)
+
+********************************************************************************
+
+SQL ID: 938sv8sctzmr4 Plan Hash: 2893974087
+
+SELECT /* OPT_DYN_SAMP */ /*+ ALL_ROWS IGNORE_WHERE_CLAUSE 
+  RESULT_CACHE(SNAPSHOT=3600) opt_param('parallel_execution_enabled', 'false')
+   NO_PARALLEL(SAMPLESUB) NO_PARALLEL_INDEX(SAMPLESUB) NO_SQL_TUNE */ 
+  NVL(SUM(C1),:"SYS_B_0"), NVL(SUM(C2),:"SYS_B_1"), COUNT(DISTINCT C3), 
+  NVL(SUM(CASE WHEN C3 IS NULL THEN :"SYS_B_2" ELSE :"SYS_B_3" END),
+  :"SYS_B_4") 
+FROM
+ (SELECT /*+ NO_PARALLEL("P") FULL("P") NO_PARALLEL_INDEX("P") */ :"SYS_B_5" 
+  AS C1, :"SYS_B_6" AS C2, "P"."ORDER_ID" AS C3 FROM 
+  "HONORINE_ADMIN"."PAYMENTS" "P") SAMPLESUB
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.00          0          0          0           0
+Fetch        1      0.00       0.00          0          0          0           1
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        3      0.00       0.00          0          0          0           1
+
+Misses in library cache during parse: 1
+Misses in library cache during execute: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 108     (recursive depth: 1)
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+         1          1          1  RESULT CACHE  f1dtc060t4ba1g15x6swpj64ng (cr=0 pr=0 pw=0 time=352 us starts=1)
+         0          0          0   SORT AGGREGATE (cr=0 pr=0 pw=0 time=0 us starts=0)
+         0          0          0    VIEW  VW_DAG_0 (cr=0 pr=0 pw=0 time=0 us starts=0 cost=4 size=15951 card=409)
+         0          0          0     HASH GROUP BY (cr=0 pr=0 pw=0 time=0 us starts=0 cost=4 size=5317 card=409)
+         0          0          0      TABLE ACCESS FULL PAYMENTS (cr=0 pr=0 pw=0 time=0 us starts=0 cost=3 size=5317 card=409)
+
+********************************************************************************
+
+SQL ID: 0pgs023t72bmb Plan Hash: 0
+
+ALTER SESSION SET SQL_TRACE = FALSE
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.00          0          0          0           0
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        2      0.00       0.00          0          0          0           0
+
+Misses in library cache during parse: 0
+Parsing user id: 108  
+
+
+
+********************************************************************************
+
+OVERALL TOTALS FOR ALL NON-RECURSIVE STATEMENTS
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        2      0.00       0.01          0          9          1           0
+Execute      2      0.00       0.00          0          0          0           0
+Fetch       21      0.01       0.00          0         39          0         295
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total       25      0.02       0.02          0         48          1         295
+
+Misses in library cache during parse: 1
+
+
+OVERALL TOTALS FOR ALL RECURSIVE STATEMENTS
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse       10      0.01       0.02          0          0          0           0
+Execute     11      0.02       0.04          0          2          4           1
+Fetch       10      0.00       0.01          0         31          0           8
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total       31      0.04       0.08          0         33          4           9
+
+Misses in library cache during parse: 7
+Misses in library cache during execute: 7
+
+    4  user  SQL statements in session.
+    6  internal SQL statements in session.
+   10  SQL statements in session.
+********************************************************************************
+Trace file: C:\APP\USER\PRODUCT\21C\diag\rdbms\xe\xe\trace\xe_ora_28360_LT_P6_SUMMARY.trc
+Trace file compatibility: 12.2.0.0
+Sort options: exeela  fchela  prsela  
+       1  session in tracefile.
+       4  user  SQL statements in trace file.
+       6  internal SQL statements in trace file.
+      10  SQL statements in trace file.
+      10  unique SQL statements in trace file.
+     195  lines in trace file.
+       0  elapsed seconds in trace file.
+
+
