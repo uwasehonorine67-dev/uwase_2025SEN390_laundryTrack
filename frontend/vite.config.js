@@ -1,0 +1,2 @@
+// Student: Uwase Honorine | Student ID: 20252SEN390 | Group: B | Project: LaundryTrack
+import { defineConfig } from 'vite'; import react from '@vitejs/plugin-react'; export default defineConfig({plugins:[react()]});

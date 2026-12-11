@@ -1,0 +1,167 @@
+%% Student: Uwase Honorine | ID: 20252SEN390 | Group: B
+%% Project: LaundryTrack | UK on attributes means UQ / unique
+erDiagram
+  CUSTOMERS ||--o{ ORDERS : "FK_ORDERS_CUSTOMERS / NO ACTION"
+  BRANCHES o|--o{ ORDERS : "FK_ORDERS_BRANCHES / ON DELETE SET NULL"
+  ORDERS ||--o{ ORDER_ITEMS : "FK_ORDER_ITEMS_ORDERS / NO ACTION"
+  SERVICES ||--o{ ORDER_ITEMS : "FK_ORDER_ITEMS_SERVICES / NO ACTION"
+  ORDERS ||--o{ PAYMENTS : "FK_PAYMENTS_ORDERS / NO ACTION"
+  ORDERS ||--o| COLLECTIONS : "FK_COLLECTIONS_ORDERS / NO ACTION"
+  ORDERS ||--o{ ORDER_STATUS_HISTORY : "FK_ORDER_STATUS_HISTORY_ORDERS / NO ACTION"
+  ORDERS ||--o{ DAMAGE_CLAIMS : "FK_DAMAGE_CLAIMS_ORDERS / NO ACTION"
+  ORDER_ARCHIVE ||--o{ ORDER_ARCHIVE_ITEMS : "FK_ORDER_ARCHIVE_ITEMS_ORDER_ARCHIVE / ON DELETE CASCADE"
+  ORDER_ARCHIVE ||--o{ ORDER_ARCHIVE_PAYMENTS : "FK_ORDER_ARCHIVE_PAYMENTS_ORDER_ARCHIVE / ON DELETE CASCADE"
+  ORDER_ARCHIVE ||--o{ ORDER_ARCHIVE_COLLECTIONS : "FK_ORDER_ARCHIVE_COLLECTIONS_ORDER_ARCHIVE / ON DELETE CASCADE"
+  ORDER_ARCHIVE ||--o{ ORDER_ARCHIVE_STATUS_HISTORY : "FK_ORDER_ARCHIVE_STATUS_HISTORY_ORDER_ARCHIVE / ON DELETE CASCADE"
+  ORDER_ARCHIVE ||--o{ ORDER_ARCHIVE_DAMAGE_CLAIMS : "FK_ORDER_ARCHIVE_DAMAGE_CLAIMS_ORDER_ARCHIVE / ON DELETE CASCADE"
+
+  CUSTOMERS {
+    number customer_id PK
+    varchar full_name
+    varchar phone UK "UQ_CUSTOMERS_PHONE; nullable"
+    varchar email
+    timestamp created_at
+    varchar customer_code UK "UQ_CUSTOMERS_CUSTOMER_CODE"
+  }
+  BRANCHES {
+    number branch_id PK
+    varchar branch_name UK "UQ_BRANCHES_BRANCH_NAME; UQ on UPPER(branch_name)"
+    varchar district
+  }
+  SERVICES {
+    number service_id PK
+    varchar service_name UK "UQ_SERVICES_SERVICE_NAME"
+    varchar description
+    number current_price "CK_SERVICES_CURRENT_PRICE >= 0"
+    char active "CK_SERVICES_ACTIVE in Y,N"
+  }
+  ORDERS {
+    number order_id PK
+    number customer_id FK "FK_ORDERS_CUSTOMERS"
+    timestamp order_date
+    date due_date
+    varchar order_status "CK_ORDERS_ORDER_STATUS"
+    varchar notes
+    varchar created_by
+    timestamp created_at
+    varchar source_order_code UK "UQ_ORDERS_SOURCE_ORDER_CODE"
+    number branch_id FK "FK_ORDERS_BRANCHES; nullable"
+    date pickup_date "CK_ORDERS_PICKUP_DATE"
+    varchar customer_type "CK_ORDERS_CUSTOMER_TYPE"
+    number total_expense "CK_ORDERS_TOTAL_EXPENSE >= 0"
+  }
+  ORDER_ITEMS {
+    number order_item_id PK
+    number order_id FK "FK_ORDER_ITEMS_ORDERS"
+    number service_id FK "FK_ORDER_ITEMS_SERVICES"
+    number quantity "CK_ORDER_ITEMS_QUANTITY > 0"
+    number unit_price_snapshot "CK_ORDER_ITEMS_UNIT_PRICE_SNAPSHOT >= 0"
+  }
+  PAYMENTS {
+    number payment_id PK
+    number order_id FK "FK_PAYMENTS_ORDERS"
+    timestamp payment_date
+    number amount "CK_PAYMENTS_AMOUNT > 0"
+    varchar payment_method "CK_PAYMENTS_PAYMENT_METHOD"
+    varchar reference
+  }
+  COLLECTIONS {
+    number collection_id PK
+    number order_id FK, UK "FK_COLLECTIONS_ORDERS; UQ_COLLECTIONS_ORDER_ID"
+    timestamp collected_at
+    varchar collected_by
+    varchar collection_notes
+  }
+  ORDER_STATUS_HISTORY {
+    number history_id PK
+    number order_id FK "FK_ORDER_STATUS_HISTORY_ORDERS"
+    varchar old_status
+    varchar new_status
+    timestamp changed_at
+    varchar remarks
+  }
+  DAMAGE_CLAIMS {
+    number claim_id PK
+    number order_id FK "FK_DAMAGE_CLAIMS_ORDERS"
+    varchar item_description
+    varchar claim_details
+    number compensation_amount "CK_DAMAGE_CLAIMS_COMPENSATION_AMOUNT >= 0"
+    varchar claim_status "CK_DAMAGE_CLAIMS_CLAIM_STATUS"
+    timestamp created_at
+    timestamp resolved_at
+    varchar notes
+  }
+  ORDER_ARCHIVE {
+    number archive_id PK
+    number original_order_id UK "UQ_ORDER_ARCHIVE_ORIGINAL_ORDER_ID"
+    number customer_id "historical snapshot; no live FK"
+    timestamp order_date
+    date due_date
+    varchar order_status "CK_ORDER_ARCHIVE_ORDER_STATUS"
+    varchar notes
+    timestamp archived_at
+    varchar source_order_code
+    number branch_id "historical snapshot; no live FK"
+    varchar branch_name_snapshot
+    varchar district_snapshot
+    date pickup_date "CK_ORDER_ARCHIVE_PICKUP_DATE"
+    varchar customer_type "CK_ORDER_ARCHIVE_CUSTOMER_TYPE"
+    number total_expense "CK_ORDER_ARCHIVE_TOTAL_EXPENSE >= 0"
+  }
+  ORDER_ARCHIVE_ITEMS {
+    number order_item_id PK
+    number order_id FK "FK_ORDER_ARCHIVE_ITEMS_ORDER_ARCHIVE"
+    number service_id
+    number quantity "CK_ORDER_ARCHIVE_ITEMS_QUANTITY > 0"
+    number unit_price_snapshot "CK_ORDER_ARCHIVE_ITEMS_UNIT_PRICE_SNAPSHOT >= 0"
+  }
+  ORDER_ARCHIVE_PAYMENTS {
+    number payment_id PK
+    number order_id FK "FK_ORDER_ARCHIVE_PAYMENTS_ORDER_ARCHIVE"
+    timestamp payment_date
+    number amount "CK_ORDER_ARCHIVE_PAYMENTS_AMOUNT > 0"
+    varchar payment_method "CK_ORDER_ARCHIVE_PAYMENTS_PAYMENT_METHOD"
+    varchar reference
+  }
+  ORDER_ARCHIVE_COLLECTIONS {
+    number collection_id PK
+    number order_id FK "FK_ORDER_ARCHIVE_COLLECTIONS_ORDER_ARCHIVE"
+    timestamp collected_at
+    varchar collected_by
+    varchar collection_notes
+  }
+  ORDER_ARCHIVE_STATUS_HISTORY {
+    number history_id PK
+    number order_id FK "FK_ORDER_ARCHIVE_STATUS_HISTORY_ORDER_ARCHIVE"
+    varchar old_status
+    varchar new_status
+    timestamp changed_at
+    varchar remarks
+  }
+  ORDER_ARCHIVE_DAMAGE_CLAIMS {
+    number claim_id PK
+    number order_id FK "FK_ORDER_ARCHIVE_DAMAGE_CLAIMS_ORDER_ARCHIVE"
+    varchar item_description
+    varchar claim_details
+    number compensation_amount "CK_ORDER_ARCHIVE_DAMAGE_CLAIMS_COMPENSATION_AMOUNT >= 0"
+    varchar claim_status "CK_ORDER_ARCHIVE_DAMAGE_CLAIMS_CLAIM_STATUS"
+    timestamp created_at
+    timestamp resolved_at
+    varchar notes
+  }
+  RAW_LAUNDRY_ORDERS_STG {
+    varchar orderid "VARCHAR2(4000), nullable text"
+    varchar customerid "VARCHAR2(4000), nullable text"
+    varchar customername "VARCHAR2(4000), nullable text"
+    varchar customertype "VARCHAR2(4000), nullable text"
+    varchar branch "VARCHAR2(4000), nullable text"
+    varchar district "VARCHAR2(4000), nullable text"
+    varchar servicetype "VARCHAR2(4000), nullable text"
+    varchar quantity "VARCHAR2(4000), nullable text"
+    varchar unitprice "VARCHAR2(4000), nullable text"
+    varchar orderdate "VARCHAR2(4000), nullable text"
+    varchar pickupdate "VARCHAR2(4000), nullable text"
+    varchar paymentmethod "VARCHAR2(4000), nullable text"
+    varchar revenue "VARCHAR2(4000), nullable text"
+    varchar totalexpense "VARCHAR2(4000), nullable text"
+  }
